@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IP Activity Scan- Apple </title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, Arial;
+        background: #eef2ff;
+        display: flex;
+        justify-content: center;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 480px;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 22px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 24px;
+        margin-bottom: 25px;
+        font-weight: 800;
+        color: #1e2433;
+    }
+
+    .inputBox {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    input {
+        padding: 12px 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        border: 1px solid #cfd6e8;
+        background: #f7f9ff;
+        outline: none;
+    }
+
+    button {
+        padding: 12px;
+        border-radius: 12px;
+        border: none;
+        background: #0b5cff;
+        color: #fff;
+        font-weight: 700;
+        font-size: 16px;
+        margin-top: 5px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(11,92,255,0.25);
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .terminal {
+        background: #0e1116;
+        color: #d8e6ff;
+        font-family: monospace;
+        padding: 14px;
+        margin-top: 22px;
+        border-radius: 14px;
+        height: 260px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        display: none;
+        font-size: 13px;
+    }
+
+    .progress {
+        width: 100%;
+        height: 12px;
+        background: #dbe4ff;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 12px;
+        display: none;
+    }
+
+    .fill {
+        height: 100%;
+        width: 0%;
+        background: #3f7cff;
+        transition: width 0.3s ease;
+    }
+
+    .timer {
+        margin-top: 6px;
+        text-align: right;
+        font-weight: 600;
+        color: #2e364a;
+        display: none;
+    }
+
+    .report {
+        background: #0d1524;
+        color: #e6f1ff;
+        margin-top: 22px;
+        padding: 16px;
+        border-radius: 14px;
+        font-size: 14px;
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>IP Activity Scan - Apple </h1>
+
+    <div class="inputBox">
+        <input id="ip" placeholder="Enter IP address">
+        <button id="run">Run Scan</button>
+    </div>
+
+    <div id="terminal" class="terminal"></div>
+    <div class="progress" id="progressBar"><div class="fill" id="fill"></div></div>
+    <div id="timer" class="timer">02:00</div>
+    <div id="report" class="report"></div>
+
+</div>
+
+<script>
+let term = document.getElementById("terminal");
+
+function typeLine(text) {
+    term.style.display = "block";
+    term.innerHTML += text + "\n";
+    term.scrollTop = term.scrollHeight;
+}
+
+function pad(x) { return x < 10 ? "0" + x : x; }
+
+document.getElementById("run").onclick = function () {
+    let ip = document.getElementById("ip").value.trim();
+    if (!ip) {
+        alert("Please enter a valid IP address.");
+        return;
+    }
+
+    term.innerHTML = "";
+    term.style.display = "block";
+    document.getElementById("progressBar").style.display = "block";
+    document.getElementById("timer").style.display = "block";
+    document.getElementById("report").style.display = "none";
+
+    let sec = 120;
+
+    typeLine("Initializing macOS network console...");
+    typeLine("Starting security audit for IP: " + ip);
+    typeLine("Performing system integrity checks...");
+    typeLine("----------------------------------------");
+
+    let timer = setInterval(() => {
+        sec--;
+        let m = Math.floor(sec / 60);
+        let s = sec % 60;
+
+        document.getElementById("timer").innerHTML = pad(m) + ":" + pad(s);
+
+        let pct = ((120 - sec) / 120) * 100;
+        document.getElementById("fill").style.width = pct + "%";
+
+        if (sec % 6 === 0) {
+            typeLine("[SCAN] Reviewing access logs...");
+        }
+        if (sec % 7 === 0) {
+            typeLine("[SCAN] Checking cross-border activity...");
+        }
+        if (sec % 9 === 0) {
+            typeLine("[SCAN] Inspecting authentication records...");
+        }
+
+        if (sec <= 0) {
+            clearInterval(timer);
+            finish(ip);
+        }
+    }, 1000);
+};
+
+function finish(ip) {
+    typeLine("----------------------------------------");
+    typeLine("Compiling final activity report...");
+    typeLine("Scan completed successfully.");
+
+    let rep = document.getElementById("report");
+    rep.style.display = "block";
+
+    rep.innerHTML = `
+        <h3 style="margin-top:0;margin-bottom:12px;">Final Activity Report</h3>
+        <strong>IP Address:</strong> ${ip}<br>
+        <strong>Review Window:</strong> Past 8 hours<br><br>
+
+        <strong>Foreign Login Attempts Detected:</strong> 5<br>
+        • 4 failed authentication attempts<br>
+        • 1 successful login<br><br>
+
+        <strong>Successful Login Origin:</strong> Russia<br><br>
+
+        The system has identified multiple unauthorized access attempts originating from foreign territories within the last eight hours. 
+        Immediate security review is recommended if this activity appears unrecognized or unauthorized.
+    `;
+}
+</script>
+
+</body>
+</html>
